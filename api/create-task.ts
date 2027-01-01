@@ -19,11 +19,12 @@ export default async function handler(req:any,res:any){
   if(!["owner","admin","manager","member"].includes(memberships[0].role))return res.status(403).json({error:"Your workspace role cannot perform this operation."});
   const scopeId=memberships[0].scope_id;
   
-  const projectId=clean(body.project_id,36,36),title=clean(body.title,2,200),description=body.description?clean(body.description,1,1200):null,priority=["low","normal","high","urgent"].includes(body.priority)?body.priority:"normal",due=body.due_at?clean(body.due_at,10,40):null;
+  const projectId=clean(body.project_id,36,36),title=clean(body.title,2,200),description=body.description?clean(body.description,1,1200):null,milestoneId=body.milestone_id?clean(body.milestone_id,36,36):null,priority=["low","normal","high","urgent"].includes(body.priority)?body.priority:"normal",due=body.due_at?clean(body.due_at,10,40):null;
   if(!projectId||!title)return res.status(400).json({error:"Choose a project and enter a task title."});
   const project=await sql`SELECT id FROM public.projects WHERE id=${projectId} AND workspace_id=${scopeId} AND status NOT IN ('completed','archived')`;
   if(!project.length)return res.status(400).json({error:"Choose an active project in this workspace."});
-  const rows=await sql`INSERT INTO public.tasks(project_id,title,description,status,priority,assignee_user_id,due_at) VALUES(${projectId},${title},${description},'todo',${priority},${userId},${due}) RETURNING id,title,status,priority,due_at`;
+  if(milestoneId){const milestone=await sql`SELECT id FROM public.milestones WHERE id=${milestoneId} AND project_id=${projectId} AND status='open'`;if(!milestone.length)return res.status(400).json({error:'Choose an open milestone in this project.'});}
+  const rows=await sql`INSERT INTO public.tasks(project_id,milestone_id,title,description,status,priority,assignee_user_id,due_at) VALUES(${projectId},${milestoneId},${title},${description},'todo',${priority},${userId},${due}) RETURNING id,title,status,priority,due_at`;
   return res.status(201).json({task:rows[0]});
  }catch(error){
   if(error&&typeof error==="object"&&"code" in error&&(error as any).code==="23505")return res.status(409).json({error:"A duplicate or conflicting record already exists."});
