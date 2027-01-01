@@ -34,7 +34,8 @@ export default async function handler(request: any, response: any) {
       sql`SELECT COUNT(*) FILTER (WHERE t.status = 'in_progress')::int AS moving, COUNT(*) FILTER (WHERE t.due_at >= now() AND t.due_at < now() + interval '7 days' AND t.status NOT IN ('done','cancelled'))::int AS due_soon FROM public.tasks t JOIN public.projects p ON p.id = t.project_id WHERE p.workspace_id = ${scopeId}`,
       sql`SELECT t.title, p.code, t.status, t.priority, t.due_at FROM public.tasks t JOIN public.projects p ON p.id = t.project_id WHERE p.workspace_id = ${scopeId} ORDER BY t.created_at DESC LIMIT 6`
     ]);
-    return response.status(200).json({ metrics: [["Active projects", String(projects[0].active), projects[0].total+" total projects"], ["Tasks in progress", String(tasks[0].moving), "Across your projects"], ["Due this week", String(tasks[0].due_soon), "Open tasks approaching deadline"]], records: recent.map((r:any)=>[r.code, r.title, r.due_at?new Date(r.due_at).toLocaleDateString("en-KE"):r.priority, r.status]) });
+        const projectOptions = await sql`SELECT id, code, name FROM public.projects WHERE workspace_id = ${scopeId} AND status NOT IN ('completed','archived') ORDER BY name LIMIT 100`;
+    return response.status(200).json({ metrics: [["Active projects", String(projects[0].active), projects[0].total+" total projects"], ["Tasks in progress", String(tasks[0].moving), "Across your projects"], ["Due this week", String(tasks[0].due_soon), "Open tasks approaching deadline"]], records: recent.map((r:any)=>[r.code, r.title, r.due_at?new Date(r.due_at).toLocaleDateString("en-KE"):r.priority, r.status]) , projects: projectOptions});
   } catch {
     return response.status(503).json({ error: "Workspace overview could not be loaded." });
   }
