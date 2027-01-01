@@ -30,6 +30,7 @@ export default async function handler(request: any, response: any) {
 
   const name = typeof request.body?.name === "string" ? request.body.name.trim() : "";
   if (name.length < 2 || name.length > 100) return response.status(400).json({ error: "Workspace name must be between 2 and 100 characters." });
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) + "-" + crypto.randomUUID().slice(0, 8);
   try {
     const sql = neon(databaseUrl);
     const existing = await sql`SELECT id FROM public.memberships WHERE auth_user_id = ${userId} LIMIT 1`;
