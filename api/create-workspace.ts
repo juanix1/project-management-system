@@ -33,9 +33,8 @@ export default async function handler(request: any, response: any) {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) + "-" + crypto.randomUUID().slice(0, 8);
   try {
     const sql = neon(databaseUrl);
-    const existing = await sql`SELECT id FROM public.memberships WHERE auth_user_id = ${userId} LIMIT 1`;
-    if (existing.length) return response.status(409).json({ error: "Your account already belongs to a workspace." });
-    const created = await sql`WITH new_scope AS (INSERT INTO public.workspaces (name, slug) VALUES (${name}, ${slug}) RETURNING id) INSERT INTO public.memberships (workspace_id, auth_user_id, role) SELECT id, ${userId}, 'owner' FROM new_scope RETURNING id, workspace_id AS scope_id, role`;
+    const created = await sql`WITH lock AS MATERIALIZED (SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))), existing AS MATERIALIZED (SELECT m.id FROM public.memberships m CROSS JOIN lock WHERE m.auth_user_id = ${userId} LIMIT 1), new_scope AS (INSERT INTO public.workspaces (name, slug) SELECT ${name}, ${slug} WHERE NOT EXISTS (SELECT 1 FROM existing) RETURNING id), created AS (INSERT INTO public.memberships (workspace_id, auth_user_id, role) SELECT id, ${userId}, 'owner' FROM new_scope RETURNING id, workspace_id AS scope_id, role) SELECT * FROM created`;
+    if (!created.length) return response.status(409).json({ error: "Your account already belongs to a workspace." });
     return response.status(201).json({ membership: created[0] });
   } catch {
     return response.status(503).json({ error: "Workspace could not be created. Please try again." });
