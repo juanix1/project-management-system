@@ -46,3 +46,9 @@ The form and API are committed to the development branch. The current deployment
 - Managers, admins and owners can assign open tasks to workspace members from the project workspace.
 - The UI uses the protected `POST /api/assign-task` endpoint; the API validates the task's project workspace and the assignee's workspace membership and records an activity event.
 - The overview now fails closed for multiple workspace memberships and exposes tenant-scoped task/member options.
+
+
+## Build verification (1 January 2027)
+- The current development-branch frontend completed its production build in an isolated Node 22 build sandbox.
+- This confirms frontend compilation and bundling only; authenticated browser workflows, API runtime behaviour and provider integrations still require separate verification.
+- The latest source is committed on `development`. A fresh Vercel preview deployment remains subject to the team's daily deployment quota; no new deployment is claimed here.
