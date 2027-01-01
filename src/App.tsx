@@ -71,7 +71,7 @@ export default function App(){
    setCreateMessage("Saved successfully.");
    try{
     const freshToken=await authClient.token();
-    const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+fresh.data?.token,"x-workspace-id":selectedWorkspaceId}});
+    const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+freshToken.data?.token,"x-workspace-id":selectedWorkspaceId}});
     if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],projects:Array.isArray(data.projects)?data.projects:[],assignableTasks:Array.isArray(data.assignableTasks)?data.assignableTasks:[],members:Array.isArray(data.members)?data.members:[],milestones:Array.isArray(data.milestones)?data.milestones:[]});setOverviewStatus("ready");}
    }catch{}
   }catch(error){setCreateMessage(error instanceof Error?error.message:"The record could not be saved.");}
