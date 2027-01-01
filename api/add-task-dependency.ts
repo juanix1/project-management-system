@@ -12,7 +12,8 @@ export default async function handler(req:any,res:any){
  const taskId=typeof req.body?.task_id==="string"?req.body.task_id:"",dependsOn=typeof req.body?.depends_on_task_id==="string"?req.body.depends_on_task_id:"";
  if(!/^[0-9a-f-]{36}$/i.test(taskId)||!/^[0-9a-f-]{36}$/i.test(dependsOn)||taskId===dependsOn)return res.status(400).json({error:"Choose two different valid tasks."});
  try{
-  const sql=neon(databaseUrl),m=await sql`SELECT workspace_id,role FROM public.memberships WHERE auth_user_id=${userId} LIMIT 2`;
+  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const sql=neon(databaseUrl),m=await sql`SELECT workspace_id,role FROM public.memberships WHERE auth_user_id=${userId} AND workspace_id=${selectedWorkspaceId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select a workspace before adding dependencies.":"Workspace membership required."});
   if(!["owner","admin","manager"].includes(m[0].role))return res.status(403).json({error:"Your role cannot change task dependencies."});
   const targets=await sql`SELECT t.id,t.project_id,t.status FROM public.tasks t JOIN public.projects p ON p.id=t.project_id WHERE t.id IN (${taskId},${dependsOn}) AND p.workspace_id=${m[0].workspace_id}`;
