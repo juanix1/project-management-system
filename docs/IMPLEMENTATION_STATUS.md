@@ -52,3 +52,11 @@ The form and API are committed to the development branch. The current deployment
 - The current development-branch frontend completed its production build in an isolated Node 22 build sandbox.
 - This confirms frontend compilation and bundling only; authenticated browser workflows, API runtime behaviour and provider integrations still require separate verification.
 - The latest source is committed on `development`. A fresh Vercel preview deployment remains subject to the team's daily deployment quota; no new deployment is claimed here.
+
+
+## Milestones and task dependencies
+- Added project milestone creation, exposed open milestones in the workspace and allowed tasks to be linked to a milestone in the same project.
+- Added `POST /api/add-task-dependency`. It only links tasks in the same project/workspace, serializes dependency changes with a workspace advisory lock and rejects circular dependency chains.
+- Task completion is now blocked while any prerequisite task is not done. Completed/cancelled tasks cannot receive new prerequisites.
+- Fixed task creation to fail closed when a user belongs to multiple workspaces rather than silently selecting the first.
+- The dependency and completion SQL statements passed non-executing PostgreSQL EXPLAIN checks. A fresh frontend build and authenticated browser workflow test remain outstanding.
