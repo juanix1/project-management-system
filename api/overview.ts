@@ -24,10 +24,12 @@ export default async function handler(request: any, response: any) {
   } catch {
     return response.status(401).json({ error: "Session is invalid or expired." });
   }
+  const selectedWorkspaceId = typeof request.headers["x-workspace-id"] === "string" ? request.headers["x-workspace-id"] : "";
+  if (!selectedWorkspaceId) return response.status(400).json({ error: "Select an active workspace." });
   try {
     const sql = neon(databaseUrl);
-    const memberships = await sql`SELECT workspace_id AS scope_id, role FROM public.memberships WHERE auth_user_id = ${userId} LIMIT 2`;
-    if (memberships.length !== 1) return response.status(memberships.length ? 409 : 403).json({ error: memberships.length ? "Select a workspace before viewing projects." : "Workspace membership required." });
+    const memberships = await sql`SELECT workspace_id AS scope_id, role FROM public.memberships WHERE auth_user_id = ${userId} AND workspace_id = ${selectedWorkspaceId} LIMIT 2`;
+    if (memberships.length !== 1) return response.status(403).json({ error: "The selected workspace is not available to this account." });
     const scopeId = memberships[0].scope_id;
     const [projects, tasks, recent] = await Promise.all([
       sql`SELECT COUNT(*) FILTER (WHERE status = 'active')::int AS active, COUNT(*)::int AS total FROM public.projects WHERE workspace_id = ${scopeId}`,
