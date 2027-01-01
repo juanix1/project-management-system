@@ -35,3 +35,8 @@ The form and API are committed to the development branch. The current deployment
 ## Task collaboration
 
 `POST /api/create-task-comment` stores task comments within the selected workspace and writes an activity event. Owners, administrators, managers and members can comment; guests are read-only. The API is not yet wired to a comments panel or browser-tested.
+
+
+## Task assignment
+
+`POST /api/assign-task` lets owners, administrators and managers assign or unassign tasks. A selected assignee must be a member of the same workspace, and every change is recorded in the activity feed. The assignment API still needs a UI control and runtime tests.
