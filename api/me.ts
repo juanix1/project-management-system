@@ -34,7 +34,7 @@ export default async function handler(request: any, response: any) {
 
   try {
     const sql = neon(databaseUrl);
-    const memberships = await sql`SELECT id, workspace_id AS scope_id, role FROM public.memberships WHERE auth_user_id = ${userId} LIMIT 10`;
+    const memberships = await sql`SELECT m.id, m.workspace_id AS scope_id, m.role, w.name AS workspace_name FROM public.memberships m JOIN public.workspaces w ON w.id = m.workspace_id WHERE m.auth_user_id = ${userId} ORDER BY w.name LIMIT 50`;
     if (memberships.length === 0) {
       return response.status(403).json({ error: "Your account is verified, but it has not been added to a workspace yet." });
     }
