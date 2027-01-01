@@ -40,3 +40,9 @@ The form and API are committed to the development branch. The current deployment
 ## Task assignment
 
 `POST /api/assign-task` lets owners, administrators and managers assign or unassign tasks. A selected assignee must be a member of the same workspace, and every change is recorded in the activity feed. The assignment API still needs a UI control and runtime tests.
+
+
+## Task assignment interface
+- Managers, admins and owners can assign open tasks to workspace members from the project workspace.
+- The UI uses the protected `POST /api/assign-task` endpoint; the API validates the task's project workspace and the assignee's workspace membership and records an activity event.
+- The overview now fails closed for multiple workspace memberships and exposes tenant-scoped task/member options.
