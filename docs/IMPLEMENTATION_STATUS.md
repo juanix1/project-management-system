@@ -60,3 +60,7 @@ The form and API are committed to the development branch. The current deployment
 - Task completion is now blocked while any prerequisite task is not done. Completed/cancelled tasks cannot receive new prerequisites.
 - Fixed task creation to fail closed when a user belongs to multiple workspaces rather than silently selecting the first.
 - The dependency and completion SQL statements passed non-executing PostgreSQL EXPLAIN checks. A fresh frontend build and authenticated browser workflow test remain outstanding.
+
+
+## Latest development build verification (1 January 2027)
+- The milestone and dependency workflow passed `npm install --no-audit --no-fund` and `npm run build` in a Node 22 sandbox. This confirms frontend production bundling; authenticated workflow tests remain outstanding.
