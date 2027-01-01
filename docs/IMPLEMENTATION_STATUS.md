@@ -26,3 +26,7 @@ The new endpoint is committed on the development branch. It has not yet been dep
 The dashboard now includes a task form populated from active projects and supports priority and due date.
 
 The form and API are committed to the development branch. The current deployment quota still prevents a fresh preview build, so this interface change has not yet been browser-tested.
+
+## Task workflow
+
+`POST /api/update-task-status` now supports the defined task states (`backlog`, `todo`, `in_progress`, `blocked`, `done`, `cancelled`). It scopes the task through its project/workspace, locks the target task during the update and writes an `activity_events` record for a real status change. Multi-workspace accounts fail closed until an explicit workspace selector is implemented. Deployment and authenticated browser verification are still pending.
