@@ -12,7 +12,7 @@ export default async function handler(req:any,res:any){
  const projectId=typeof req.body?.project_id==="string"?req.body.project_id:"",name=typeof req.body?.name==="string"?req.body.name.trim():"",due=req.body?.due_date?String(req.body.due_date):null;
  if(!/^[0-9a-f-]{36}$/i.test(projectId)||name.length<2||name.length>160||(due&&!/^\d{4}-\d{2}-\d{2}$/.test(due)))return res.status(400).json({error:"Enter a project and milestone name with a valid optional due date."});
  try{
-  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const selectedWorkspaceId=typeof req.headers["x-workspace-id"]==="string"?req.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
   const sql=neon(databaseUrl),m=await sql`SELECT workspace_id,role FROM public.memberships WHERE auth_user_id=${userId} AND workspace_id=${selectedWorkspaceId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select a workspace before creating milestones.":"Workspace membership required."});
   if(!["owner","admin","manager"].includes(m[0].role))return res.status(403).json({error:"Your role cannot create milestones."});
