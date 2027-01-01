@@ -20,3 +20,9 @@ SQL query shapes and insert column sets were checked against the existing develo
 `POST /api/create-task` creates a task under an active workspace project, assigns it to the signed-in member and validates priority. Task status transitions, comments and dependencies remain to be added.
 
 The new endpoint is committed on the development branch. It has not yet been deployed or browser-tested; the current verification is limited to schema inspection and non-executing SQL planning checks.
+
+## Interface connection
+
+The dashboard now includes a task form populated from active projects and supports priority and due date.
+
+The form and API are committed to the development branch. The current deployment quota still prevents a fresh preview build, so this interface change has not yet been browser-tested.
