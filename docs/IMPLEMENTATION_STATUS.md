@@ -29,7 +29,7 @@ The form and API are committed to the development branch. The current deployment
 
 ## Task workflow
 
-`POST /api/update-task-status` now supports the defined task states (`backlog`, `todo`, `in_progress`, `blocked`, `done`, `cancelled`). It scopes the task through its project/workspace, locks the target task during the update and writes an `activity_events` record for a real status change. Multi-workspace accounts fail closed until an explicit workspace selector is implemented. Deployment and authenticated browser verification are still pending.
+- Multi-workspace accounts now require an explicit active-workspace selection; the UI persists the selected ID and protected APIs enforce membership and tenant scope on each request.
 
 
 ## Task collaboration
